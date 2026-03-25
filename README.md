@@ -347,7 +347,7 @@ When connected, this server exposes these tools to your AI:
 - **Skills Documentation:** [docs.claude.com/skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)
 - **Blog: Building Offline Workspace:** [instavm.io/blog/building-my-offline-workspace-part-2-skills](https://instavm.io/blog/building-my-offline-workspace-part-2-skills)
 - **Report Issues:** [github.com/BandarLabs/open-skills/issues](https://github.com/BandarLabs/open-skills/issues)
-- **Claude Code SDK:** [github.com/SeifBenayed/claude-code-sdk](https://github.com/SeifBenayed/claude-code-sdk) — Open-source, provider-agnostic SDK (Node.js, Python, Go, Rust) that also runs Claude Skills locally with any LLM
+- **Claude Code SDK:** [github.com/SeifBenayed/claude-code-sdk](https://github.com/SeifBenayed/claude-code-sdk)
 
 ## Contributing
 
