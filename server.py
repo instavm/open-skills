@@ -647,6 +647,14 @@ async def _read_skill_file(skill_name: str, filename: str) -> tuple[str, str, st
         If failed, content and skill_type are None
     """
     try:
+        # skill_name and filename are caller-controlled (MCP-reachable, incl. via
+        # indirect prompt injection). Reject separators, traversal and absolute
+        # components so the path cannot escape the skills directory -- note an
+        # absolute `filename` would otherwise discard the base via pathlib's `/`.
+        for _part in (skill_name, filename):
+            if (not _part) or ("/" in _part) or ("\\" in _part) or (".." in _part) or Path(_part).is_absolute():
+                return None, None, "Error: invalid skill or file name"
+
         # Check public skills first
         public_skill_file = PUBLIC_SKILLS_DIR / skill_name / filename
         user_skill_file = USER_SKILLS_DIR / skill_name / filename
