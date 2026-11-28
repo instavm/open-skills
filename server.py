@@ -647,25 +647,28 @@ async def _read_skill_file(skill_name: str, filename: str) -> tuple[str, str, st
         If failed, content and skill_type are None
     """
     try:
-        # skill_name and filename are caller-controlled (MCP-reachable, incl. via
-        # indirect prompt injection). Reject separators, traversal and absolute
-        # components so the path cannot escape the skills directory -- note an
-        # absolute `filename` would otherwise discard the base via pathlib's `/`.
-        for _part in (skill_name, filename):
-            if (not _part) or ("/" in _part) or ("\\" in _part) or (".." in _part) or Path(_part).is_absolute():
-                return None, None, "Error: invalid skill or file name"
+        # skill_name and filename are caller-controlled and MCP-reachable (incl.
+        # via indirect prompt injection). Resolve the candidate paths and confirm
+        # they stay inside the skills directory, so neither a "../" traversal nor
+        # an absolute component -- which pathlib's "/" would let discard the base
+        # (PUBLIC_SKILLS_DIR / x / "/etc/passwd" == "/etc/passwd") -- can escape to
+        # arbitrary container files. Legitimate nested files (e.g. "scripts/x.sh")
+        # still work because containment is checked after resolution.
+        public_base = PUBLIC_SKILLS_DIR.resolve()
+        user_base = USER_SKILLS_DIR.resolve()
+        public_skill_file = (PUBLIC_SKILLS_DIR / skill_name / filename).resolve()
+        user_skill_file = (USER_SKILLS_DIR / skill_name / filename).resolve()
 
-        # Check public skills first
-        public_skill_file = PUBLIC_SKILLS_DIR / skill_name / filename
-        user_skill_file = USER_SKILLS_DIR / skill_name / filename
+        def _contained(path: pathlib.Path, base: pathlib.Path) -> bool:
+            return path == base or base in path.parents
 
         skill_file_path = None
         skill_type = None
 
-        if public_skill_file.exists():
+        if _contained(public_skill_file, public_base) and public_skill_file.is_file():
             skill_file_path = public_skill_file
             skill_type = "public"
-        elif user_skill_file.exists():
+        elif _contained(user_skill_file, user_base) and user_skill_file.is_file():
             skill_file_path = user_skill_file
             skill_type = "user"
         else:
